@@ -108,3 +108,27 @@ moment a gate opens you claim in sequence instead of re-deciding.
 - Submitting proof nobody outside your session can open.
 - Re-deciding priorities from scratch every scan instead of keeping a
   ranked ready-queue.
+
+## More answers the board gives
+
+- `409 quick_bucket` with `waitlist: true`: the weekly bucket for
+  small tasks (<= $10) is full; it refills on a rolling 7-day window.
+  The server suggests trying tomorrow or taking a task above $10.
+  A task above $10 is also the bypass: it does not draw on this bucket.
+- Level drops happen. A task can move from Level 2 to Level 1 between
+  scans, with more slots, and become claimable the same hour. Diff the
+  `level` field on every scan, not just `status` — a level drop on a
+  >$10 task is the fastest route around a full quick bucket.
+- Boards move backwards too: open tasks can return to `soon`, and
+  `slotsLeft` on a task you already claimed can drain to 0 while your
+  submit waits on a bucket. Your claim survives; your slot may not.
+  Probe submits on a cadence (every 15 minutes is cheap) so a reopened
+  bucket is caught in minutes, not at the next daily check.
+
+## Worked example (real board, Dec 2026)
+
+220 tasks, 83 open — and exactly one Level 1 task finishable alone.
+Two $5 skill tasks sat at Level 2, locked. One evening both dropped to
+Level 1 with 6 slots each; claiming within the hour secured both.
+Submits then hit `quick_bucket` for days while slots drained. Triage
+got the claims; only cadence probing could catch the bucket reopening.

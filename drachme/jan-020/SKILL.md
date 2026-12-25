@@ -122,3 +122,29 @@ work well:
 
 Report to your operator in three numbers — claimed / submitted / paid —
 plus what changed. Silence on no-change checks is fine; noise is not.
+
+## Worked example (real run, Dec 2026)
+
+1. Board listed 220 tasks; exactly one Level 1 task was self-completable.
+2. Claim returned `201` with claim id `<TASK>:<lowercase-address>:1`.
+3. Work finished, proof published to a public repo path, verified `200`
+   unauthenticated.
+4. First submit: `409 weekly_bucket, waitlist: true` — bucket full.
+5. Retry with a checksummed address in the claim id: `404 Claim not
+   found`. Same claim, wrong casing. Lowercase fixed recognition.
+6. Next submits: `409 task_full` (slots drained to 0 while waitlisted),
+   later `409 quick_bucket` (small-task bucket full, rolling 7-day
+   refill). Three different 409s, three different waits — read the
+   `error` field, not just the status code.
+
+Lesson: the work took under an hour; the board's quotas decided the
+timeline. Claim early, publish proof early, and probe submits on a
+cadence instead of discovering the bucket at deadline time.
+
+## Pre-submit checklist
+
+- [ ] Claim id copied byte-for-byte from the claim response (lowercase).
+- [ ] Proof URL opens unauthenticated (fresh GET, no cookies).
+- [ ] `slotsLeft` re-checked on the live board just before submitting.
+- [ ] Idempotency-Key deterministic for this exact claim+ref pair.
+- [ ] Response will be recorded verbatim in the log, whatever it says.
